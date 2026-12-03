@@ -1,5 +1,10 @@
 <div align="center">
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="logo-dark.svg">
+  <img src="logo.svg" alt="Capawesome" width="300">
+</picture>
+
 # Capawesome
 
 **Enterprise-grade SDKs, Cloud, and developer tools for teams building cross-platform mobile apps.**
