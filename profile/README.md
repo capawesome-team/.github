@@ -38,11 +38,11 @@ Build, publish, and update your apps from one platform — **Live Updates**, **N
 
 [**Try Capawesome Cloud free →**](https://capawesome.io/) &nbsp;·&nbsp; [Book a demo](https://cal.com/team/capawesome/cloud-demo)
 
-## ⭐ Insiders
+## ⭐ Premium SDKs
 
-Get premium SDKs, exclusive features, and priority support that keep your team moving and your roadmap on track.
+Production-ready SDKs with direct support from the maintainers, such as SQLite, Biometrics, NFC and Purchases. They are part of the Capawesome Cloud plans.
 
-[Join Capawesome Insiders →](https://capawesome.io/docs/insiders/)
+[Explore the Premium SDKs →](https://capawesome.io/sdks/)
 
 ## 🤖 Build with AI
 
