@@ -59,11 +59,11 @@ Moving off **Ionic Appflow** or the discontinued **Ionic Enterprise SDK**? We ha
 ## 📕 Latest from the blog
 
 <!-- BLOG-POST-LIST:START -->
+- [Capacitor 9 Upgrade Guide: Capawesome, Firebase and ML Kit](https://capawesome.io/blog/capacitor-9-upgrade-guide/)
 - [November 2026 Update: Capacitor 9 &amp; More](https://capawesome.io/blog/2026-november-update/)
 - [Announcing Capawesome Cloud Live Update Analytics](https://capawesome.io/blog/announcing-capawesome-cloud-live-update-analytics/)
 - [Tracking Upload Progress in Capacitor](https://capawesome.io/blog/how-to-track-upload-progress-in-capacitor/)
 - [Build a Receipt Scanner App with Ionic and Capacitor](https://capawesome.io/blog/build-a-receipt-scanner-app-with-ionic-and-capacitor/)
-- [How to Add Events to the Device Calendar in an Ionic App](https://capawesome.io/blog/how-to-add-events-to-the-device-calendar-in-an-ionic-app/)
 <!-- BLOG-POST-LIST:END -->
 
 ## 💬 Connect with us
