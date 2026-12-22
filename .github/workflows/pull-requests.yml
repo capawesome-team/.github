@@ -1,0 +1,47 @@
+name: Pull requests
+
+# Callers run this on `pull_request_target`, so the token can write.
+# NEVER check out or run code from the pull request here.
+on:
+  workflow_call:
+
+permissions:
+  issues: write
+  pull-requests: write
+
+jobs:
+  label-type:
+    name: Label the type
+    if: github.event.action == 'opened' || github.event.changes.title
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set the labels from the title
+        env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+          PULL_REQUEST_NUMBER: ${{ github.event.pull_request.number }}
+          # NEVER interpolate the title into the script. It is user input.
+          TITLE: ${{ github.event.pull_request.title }}
+          CURRENT_LABELS: ${{ join(github.event.pull_request.labels.*.name, ' ') }}
+        run: |
+          pattern='^(fix|feat|docs|perf|refactor|test|build|ci|chore)(\([^()]+\))?(!?): '
+          if [[ ! "$TITLE" =~ $pattern ]]; then
+            exit 0
+          fi
+          type="${BASH_REMATCH[1]}"
+          breaking="${BASH_REMATCH[3]}"
+          case "$type" in
+            fix) type=bug ;;
+            feat) type=feature ;;
+          esac
+
+          arguments=(--add-label "type/$type")
+          if [ -n "$breaking" ]; then
+            arguments+=(--add-label breaking-change)
+          fi
+          for label in $CURRENT_LABELS; do
+            if [[ "$label" == type/* && "$label" != "type/$type" ]]; then
+              arguments+=(--remove-label "$label")
+            fi
+          done
+          gh pr edit "$PULL_REQUEST_NUMBER" "${arguments[@]}"

@@ -1,0 +1,91 @@
+name: Issues
+
+on:
+  workflow_call:
+
+permissions:
+  issues: write
+  pull-requests: write
+
+jobs:
+  add-needs-triage:
+    name: Add needs-triage
+    if: github.event_name == 'issues' && github.event.action == 'opened' && !github.event.issue.labels[0]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Add the label
+        run: gh issue edit "$ISSUE_NUMBER" --add-label state/needs-triage
+        env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+
+  close-invalid:
+    name: Close invalid issue
+    if: github.event_name == 'issues' && github.event.action == 'labeled' && github.event.label.name == 'state/invalid'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Close the issue
+        run: gh issue close "$ISSUE_NUMBER" --reason "not planned" --comment "$COMMENT"
+        env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          COMMENT: >-
+            This issue has been labeled as invalid.
+            This label is added to issues that are incomplete and do not provide enough information for us to help you.
+            Please reach out if you have any questions or concerns.
+
+  request-reproduction:
+    name: Request reproduction
+    if: github.event_name == 'issues' && github.event.action == 'labeled' && github.event.label.name == 'state/needs-reproduction'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Comment on the issue
+        run: gh issue comment "$ISSUE_NUMBER" --body "$COMMENT"
+        env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          COMMENT: |
+            This issue needs a code reproduction.
+
+            Please provide a [Minimal, Reproducible Example](https://stackoverflow.com/help/minimal-reproducible-example) in a public GitHub repository so we can debug the issue. If the issue is about a Capacitor plugin, please use [this template](https://github.com/capawesome-team/.capacitor-app).
+
+            If you have already provided a code snippet and are seeing this message, it is likely that the code snippet was not enough for us to reproduce the issue.
+
+            The issue closes after 30 days without a reply.
+
+  remove-waiting-labels:
+    name: Remove waiting labels
+    if: >-
+      github.event_name == 'issue_comment' && github.event.action == 'created'
+      && github.event.comment.user.login == github.event.issue.user.login
+      && (contains(github.event.issue.labels.*.name, 'state/needs-reply')
+      || contains(github.event.issue.labels.*.name, 'state/needs-reproduction'))
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        label: [state/needs-reply, state/needs-reproduction]
+    steps:
+      - name: Remove ${{ matrix.label }}
+        if: contains(github.event.issue.labels.*.name, matrix.label)
+        run: gh api --method DELETE "repos/$GITHUB_REPOSITORY/issues/$ISSUE_NUMBER/labels/${LABEL/\//%2F}"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          LABEL: ${{ matrix.label }}
+
+  close-waiting:
+    name: Close waiting issues
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        label: [state/needs-reply, state/needs-reproduction]
+    steps:
+      - name: Close issues with ${{ matrix.label }}
+        uses: dwieeb/needs-reply@71e8d5144caa0d4a1e292348bfafa3866d08c855 # v2.0.0
+        with:
+          repo-token: ${{ github.token }}
+          issue-label: ${{ matrix.label }}
