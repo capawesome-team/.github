@@ -80,12 +80,16 @@ jobs:
     name: Close waiting issues
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        label: [state/needs-reply, state/needs-reproduction]
     steps:
-      - name: Close issues with ${{ matrix.label }}
-        uses: dwieeb/needs-reply@71e8d5144caa0d4a1e292348bfafa3866d08c855 # v2.0.0
-        with:
-          repo-token: ${{ github.token }}
-          issue-label: ${{ matrix.label }}
+      - name: Close the issues without a reply
+        run: |
+          cutoff=$(date --date '30 days ago' +%F)
+          numbers=$(gh issue list --limit 100 --json number --jq '.[].number' \
+            --search "label:state/needs-reply,state/needs-reproduction updated:<$cutoff")
+          for number in $numbers; do
+            gh issue close "$number" --reason "not planned" --comment "$COMMENT"
+          done
+        env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+          COMMENT: This issue is closed because there was no reply for 30 days.
