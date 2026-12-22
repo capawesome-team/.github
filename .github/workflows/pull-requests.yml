@@ -1,7 +1,5 @@
 name: Pull requests
 
-# Callers run this on `pull_request_target`, so the token can write.
-# NEVER check out or run code from the pull request here.
 on:
   workflow_call:
 
@@ -12,7 +10,10 @@ permissions:
 jobs:
   label-type:
     name: Label the type
-    if: github.event.action == 'opened' || github.event.changes.title
+    # The token of a pull request from a fork cannot write.
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository
+      && (github.event.action == 'opened' || github.event.changes.title)
     runs-on: ubuntu-latest
     steps:
       - name: Set the labels from the title
